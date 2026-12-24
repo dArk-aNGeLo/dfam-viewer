@@ -1,4 +1,5 @@
 :root{color-scheme:light}*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{overscroll-behavior:none} /* 화면을 당겨도 새로고침되지 않게 */
 body{margin:0;background:#fff;color:#191f28;font:17px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Roboto,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 main{max-width:440px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 22px 40px}
 .art{display:block;width:100%;height:auto}

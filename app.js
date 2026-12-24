@@ -89,7 +89,7 @@ function show(content) {
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts'); // allow-same-origin 없음: 보관함 접근 차단
   frame.title = '자료 화면';
-  frame.srcdoc = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><script>${BOOT}</script></body></html>`;
+  frame.srcdoc = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{overscroll-behavior:none}</style></head><body><script>${BOOT}</script></body></html>`;
   const listen = e => {
     if (!frame.isConnected) return removeEventListener('message', listen);
     if (e.source !== frame.contentWindow) return;

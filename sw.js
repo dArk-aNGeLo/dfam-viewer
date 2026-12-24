@@ -1,6 +1,6 @@
 // 앱 껍데기만 저장해 비행기 모드에서도 열리게 한다. 자료 파일은 다루지 않는다.
 // 껍데기 파일을 고치면 VERSION을 올린다.
-const VERSION = 'shell-1';
+const VERSION = 'shell-2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'crypto.js', 'store.js', 'frame.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
