@@ -14,5 +14,6 @@ addEventListener('message', e => {
   script.onerror = () => parent.postMessage('blocked', '*');
   document.body.append(script);
 }, { once: true });
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => parent.postMessage('used', '*'), true);
 parent.postMessage('ready', '*');
 `;

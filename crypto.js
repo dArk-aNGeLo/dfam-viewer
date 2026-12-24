@@ -33,9 +33,14 @@ export async function encrypt(password, value) {
   return out;
 }
 
-export async function decrypt(password, bytes) {
+// 파일을 여는 열쇠. 꺼내 볼 수 없는 형태라 비밀번호나 열쇠 값을 읽어 낼 수는 없다.
+export function openKey(password, bytes) {
   const f = readHead(bytes);
-  const key = await deriveKey(password, f.salt, f.iterations, 'decrypt');
+  return deriveKey(password, f.salt, f.iterations, 'decrypt');
+}
+
+export async function decrypt(key, bytes) {
+  const f = readHead(bytes);
   let plain;
   try {
     plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: f.iv, additionalData: f.head }, key, f.body);

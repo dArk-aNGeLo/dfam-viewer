@@ -1,16 +1,25 @@
-import { decrypt, readHead } from './crypto.js';
+import { decrypt, openKey, readHead } from './crypto.js';
 import { BOOT } from './frame.js';
-import { clearFile, loadFile, saveFile } from './store.js';
+import { KEEP_MS, clearFile, dropKey, keepKey, keptKey, loadFile, saveFile } from './store.js';
 
 const $ = id => document.getElementById(id);
 const MAX_BYTES = 60 * 1024 * 1024;
 let current = null; // { name, savedAt, bytes }
+let key = null, used = 0, kept = 0; // 열려 있는 동안만 있는 열쇠, 마지막으로 쓴 시각, 열쇠를 마지막으로 남긴 시각
 
 const say = (text, bad) => { $('msg').textContent = text; $('msg').className = bad ? 'bad' : ''; };
 const stamp = iso => {
   const d = new Date(iso);
   return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
+
+// 잠그기: 화면의 내용과 남겨 둔 열쇠를 함께 없앤다.
+function lock(text = '') {
+  key = null;
+  dropKey().catch(() => {});
+  showLock();
+  say(text);
+}
 
 function showLock() {
   $('view').hidden = true;
@@ -54,8 +63,11 @@ $('unlock').addEventListener('submit', async e => {
   $('open').disabled = true;
   say('여는 중입니다.');
   try {
-    const content = await decrypt(password, current.bytes);
+    const opened = await openKey(password, current.bytes), content = await decrypt(opened, current.bytes);
     $('pw').value = '';
+    key = opened;
+    used = Date.now();
+    await keepKey(key).catch(() => {}); // 남기지 못하면 새로고침할 때 다시 묻는다
     show(content);
     say('');
   } catch (err) {
@@ -79,11 +91,25 @@ $('clear').addEventListener('click', async () => {
   }
   current = null;
   $('pw').value = '';
-  showLock();
-  say('보관 자료를 삭제했습니다.');
+  lock('보관 자료를 삭제했습니다.');
 });
 
-$('close').addEventListener('click', () => { showLock(); say(''); });
+$('close').addEventListener('click', () => lock());
+
+// 10분 동안 쓰지 않으면 잠근다. 자료 화면은 분리된 틀이라, 누를 때마다 틀이 'used'를 보내 준다.
+function touch() {
+  if (!key || Date.now() - used > KEEP_MS) return check(); // 이미 시간이 지났으면 늘려 주지 않고 잠근다
+  used = Date.now();
+  if (used - kept > 30000) { kept = used; keepKey(key).catch(() => {}); }
+}
+for (const t of ['pointerdown', 'keydown']) addEventListener(t, touch);
+addEventListener('message', e => { if (e.data === 'used' && e.source === $('frame').firstChild?.contentWindow) touch(); });
+function check() {
+  if (!key) return;
+  if (Date.now() - used > KEEP_MS) lock('10분 동안 쓰지 않아 잠갔습니다.');
+}
+setInterval(check, 15000);
+document.addEventListener('visibilitychange', check);
 
 function show(content) {
   const frame = document.createElement('iframe');
@@ -112,4 +138,24 @@ const apple = /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.max
 $('install').textContent = installed ? '' : apple ? '설치: Safari의 공유 단추 → 홈 화면에 추가' : '설치: Chrome 메뉴(⋮) → 앱 설치';
 
 navigator.serviceWorker?.register('./sw.js').catch(() => say('비행기 모드 준비에 실패했습니다. 페이지를 새로 고치세요.', true));
-loadFile().then(f => { current = f || null; }).catch(() => say('보관 자료를 읽지 못했습니다.', true)).finally(showLock);
+
+async function start() {
+  try {
+    current = await loadFile() || null;
+  } catch {
+    say('보관 자료를 읽지 못했습니다.', true);
+  }
+  try {
+    const saved = current && await keptKey();
+    if (saved) {
+      const content = await decrypt(saved, current.bytes);
+      key = saved;
+      used = Date.now();
+      return show(content);
+    }
+  } catch {
+    dropKey().catch(() => {}); // 새 비밀번호로 만든 파일이면 남은 열쇠로 열리지 않는다
+  }
+  showLock();
+}
+start();
