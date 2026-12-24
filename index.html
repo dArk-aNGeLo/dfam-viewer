@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'sha256-5JPo91Q85qKtwykirp2gKT+N8FkPpiPgc5YD4S9550M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>DFAM 뷰어</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main id="lock">
+  <svg class="art" viewBox="0 0 320 190" aria-hidden="true">
+    <rect x="1" y="1" width="318" height="188" rx="22" fill="#eef5ff"/>
+    <rect x="28" y="28" width="150" height="134" rx="16" fill="#fff" stroke="#d5e3f7"/>
+    <rect x="46" y="100" width="20" height="44" rx="6" fill="#3182f6"/><rect x="76" y="78" width="20" height="66" rx="6" fill="#12b886"/>
+    <rect x="106" y="88" width="20" height="56" rx="6" fill="#f59f00"/><rect x="136" y="56" width="20" height="88" rx="6" fill="#7950f2"/>
+    <path d="M220 88V70a25 25 0 0 1 50 0v18" fill="none" stroke="#1b64da" stroke-width="11"/>
+    <rect x="203" y="86" width="84" height="68" rx="18" fill="#1b64da"/><circle cx="245" cy="115" r="8" fill="#fff"/><rect x="241" y="117" width="8" height="19" rx="4" fill="#fff"/>
+  </svg>
+  <h1>DFAM 뷰어</h1>
+  <p id="intro"></p>
+  <form id="unlock" hidden>
+    <label for="pw">비밀번호</label>
+    <input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button id="open" class="btn main">열기</button>
+  </form>
+  <label class="btn main" id="pick">파일 열기<input id="file" type="file"></label>
+  <p id="msg" role="status"></p>
+  <p id="kept"></p>
+  <button id="clear" class="link" type="button">보관 삭제</button>
+  <p id="install"></p>
+</main>
+<section id="view" hidden>
+  <header><b id="asof"></b><span id="ran" role="status"></span><button id="close" class="btn line" type="button">잠그기</button></header>
+  <div id="frame"></div>
+</section>
+</body>
+</html>
